@@ -1,19 +1,24 @@
 ---
-title: "TamaGo UEFI on arm64 (v0.2.1)"
+title: "TamaGo UEFI on arm64"
 weight: 61
 ---
 
-# TamaGo UEFI on arm64 (v0.2.1) {#tamago-uefi-on-arm64-v0-2-1}
+# TamaGo UEFI on arm64 {#tamago-uefi-on-arm64}
+
+Current release: v0.2.1.
 
 Release [`cloud-boot/tamago-uefi` v0.2.1](https://github.com/cloud-boot/tamago-uefi/releases/tag/v0.2.1)
-changes how the arm64 board starts and where it gets its randomness. This
+only moves the TamaGo fork pin to `tannevaled/tamago` `8cce1f5` (the fork's
+EL2-entry fixes), with no change on the UEFI path, because tamago-uefi builds
+with `linkcpuinit`. The changes to how the arm64 board starts (EL1 handoff)
+and where it gets its randomness came in v0.2.0 and are described below. This
 page is the operator view. The
 [README at that tag](https://github.com/cloud-boot/tamago-uefi/blob/v0.2.1/README.md)
 is the source of truth; for the loader as a whole see
 [TamaGo UEFI (Path D)]({{< relref "tamago-uefi.md" >}}).
 
 {{< callout type="warning" >}}
-**Breaking change.** The arm64 board refuses to boot when the firmware has
+**Breaking change since v0.2.0.** The arm64 board refuses to boot when the firmware has
 no `EFI_RNG_PROTOCOL`. On QEMU add `-device virtio-rng-pci`.
 {{< /callout >}}
 
@@ -36,7 +41,7 @@ qemu-system-aarch64 -machine virt,gic-version=3 -accel hvf -cpu host \
 
 The board now keeps the firmware's MMU instead of building new page tables.
 It does so through the tamago fork (`keepmmu` build tag, pinned at
-`tannevaled/tamago` `679e0da`).
+`tannevaled/tamago` `8cce1f5` since v0.2.1; v0.2.0 pinned `679e0da`).
 
 - The guest must be handed off at **EL1**. That is what AAVMF gives a guest
   under hvf and under KVM without nested virtualisation.
@@ -72,14 +77,19 @@ The riscv64 and loong64 boards keep their previous generators.
 
 Firmware AAVMF `edk2-stable202408`, QEMU 11.1.3, Apple M4 Max.
 
-| Target | Result |
-|---|---|
-| hvf `-cpu host`, EL1 | boots; RNG seeded; two boots print different runtime random values |
-| TCG `neoverse-n1`, EL1 | boots; vectors installed, timer IRQ delivered, data abort reaches the framework handler |
-| hvf without `-device virtio-rng-pci` | refuses, as designed |
-| TCG `cortex-a72` | hello only; the rest not run |
-| KVM | **not tested** |
-| Real hardware (including Ampere Altra) | **not tested** |
+Build column: v0.2.1 means a build with the fork at `8cce1f5` (the v0.2.1
+pin), run with `-device virtio-rng-pci`; v0.2.0 means measured on v0.2.0
+(fork `679e0da`) and not re-run.
+
+| Target | Build | Result |
+|---|---|---|
+| hvf `-cpu host`, EL1 | v0.2.1 | `CurrentEL = 1`; RNG seeded (runtime random printed); vectors installed; timer IRQ delivered (intid 30); data abort reaches the framework handler. hello prints `goroutine sum: 499500` then `DONE` |
+| TCG `neoverse-n1`, EL1 | v0.2.1 | same as hvf: `CurrentEL = 1`, vectors installed, timer IRQ delivered, data abort reaches the framework handler; hello prints `goroutine sum: 499500` then `DONE` |
+| hvf, two boots print different runtime random values | v0.2.0 | different values (not re-run on v0.2.1) |
+| hvf without `-device virtio-rng-pci` | v0.2.0 | refuses, as designed |
+| TCG `cortex-a72` | v0.2.0 | hello only; the rest not run |
+| KVM | none | **not tested** |
+| Real hardware (including Ampere Altra) | none | **not tested** |
 
 Open question recorded in the README: on hvf the firmware's virtual timer
 (INTID 27) keeps arriving after it was masked; TCG does not show it.
