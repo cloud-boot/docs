@@ -1,14 +1,14 @@
 ---
-title: "TamaGo UEFI on arm64 (v0.2.0)"
+title: "TamaGo UEFI on arm64 (v0.2.1)"
 weight: 61
 ---
 
-# TamaGo UEFI on arm64 (v0.2.0) {#tamago-uefi-on-arm64-v0-2-0}
+# TamaGo UEFI on arm64 (v0.2.1) {#tamago-uefi-on-arm64-v0-2-1}
 
-Release [`cloud-boot/tamago-uefi` v0.2.0](https://github.com/cloud-boot/tamago-uefi/releases/tag/v0.2.0)
+Release [`cloud-boot/tamago-uefi` v0.2.1](https://github.com/cloud-boot/tamago-uefi/releases/tag/v0.2.1)
 changes how the arm64 board starts and where it gets its randomness. This
 page is the operator view. The
-[README at that tag](https://github.com/cloud-boot/tamago-uefi/blob/v0.2.0/README.md)
+[README at that tag](https://github.com/cloud-boot/tamago-uefi/blob/v0.2.1/README.md)
 is the source of truth; for the loader as a whole see
 [TamaGo UEFI (Path D)]({{< relref "tamago-uefi.md" >}}).
 
