@@ -21,7 +21,7 @@ with milestone status, risk register, and validation logs see
 [`tamago-uefi-phase2-oci-loader.md`](https://github.com/cloud-boot/docs/blob/main/tamago-uefi-phase2-oci-loader.md).
 For the runtime board source see
 [`cloud-boot/tamago-uefi`](https://github.com/cloud-boot/tamago-uefi).
-For the arm64 board as of v0.2.0 (EL1 handoff, RNG requirement) see
+For the arm64 board as of v0.2.1 (EL1 handoff, RNG requirement) see
 [TamaGo UEFI on arm64]({{< relref "tamago-uefi-arm64.md" >}}).
 
 ## Shape {#shape}
