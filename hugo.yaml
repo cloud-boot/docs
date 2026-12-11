@@ -84,4 +84,4 @@ params:
     width: normal
   editURL:
     enable: true
-    base: "https://github.com/cloud-boot/edit/main/content/en"
+    base: "https://github.com/cloud-boot/docs/edit/main/content"
