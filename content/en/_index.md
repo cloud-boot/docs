@@ -111,6 +111,7 @@ OS's native first-stage loader.
 | --- | --- |
 | [Architecture]({{< relref "architecture/_index.md" >}}) | The three boot paths, the four core repos (`init` / `uki` / `loader` / `kernel`), and which hypervisor accepts which path. |
 | [Filesystem drivers]({{< relref "filesystems/_index.md" >}}) | Pure-Go ext4, XFS, btrfs (single + RAID0/1/10/5/6), ZFS (single + mirror + RAID-Z1/2/3), LUKS1/LUKS2 overlay. |
+| [guest-init]({{< relref "guest-init/_index.md" >}}) | The first-boot agent (cloud-init in pure Go) for OpenBSD on OpenStack: datasources, steps, the HCL2 `#guest-init` document, and its security bounds. Describes v0.1.0. |
 | [Tutorials]({{< relref "tutorials/_index.md" >}}) | Bootable hello-world on QEMU, on vfkit/Apple Silicon, and on an OpenStack instance with Keystone application credentials. |
 | [Reference]({{< relref "reference/_index.md" >}}) | Every `cloudboot.*` kernel-cmdline knob, the HCL plan schema, the metadata-URL JSON shape, and the NVRAM-reset recipe. |
 | [Internals]({{< relref "internals/_index.md" >}}) | The 14 on-disk format bugs the userland FS drivers had to fix to read real `mkfs.btrfs` / `zpool create` output, plus the RAID-Z stripe-geometry port. |
