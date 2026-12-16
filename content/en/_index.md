@@ -100,7 +100,7 @@ OS's native first-stage loader.
 | OS                  | amd64      | arm64 | riscv64 | loong64 | Notes |
 | ------------------- | ---------- | ----- | ------- | ------- | ----- |
 | Linux (Debian 13)   | LIVE       | LIVE  | LIVE    | LIVE    | Phase 2 ; userspace, 16-18 s cold-DHCP ; unified on `initrd=` (`M8.15`) |
-| OpenBSD             | **LIVE**   | —     | —       | —       | `boot>` end-to-end (sprint 3) |
+| OpenBSD             | **LIVE**   | —     | —       | —       | `boot>` end-to-end (sprint 3) ; v0.3.0: `bsd.rd` reaches the installer under QEMU+OVMF in CI, [details]({{< relref "architecture/tamago-uefi.md#openbsd-autoboot-v0-3-0" >}}) ; GENERIC to multi-user and the in-UEFI fetch chain not proven |
 | FreeBSD             | partial    | —     | —       | —       | `loader.efi` `currdev` OK ; OOM at kernel-load (sprint 2E) |
 | NetBSD              | scaffolded | —     | —       | —       | probe + EFI + runner ready ; gated on ISO size |
 | Windows             | scaffolded | —     | —       | —       | `BOOTX64-WINDOWSBOOT.EFI` ships ; gated on real NTFS reader |
