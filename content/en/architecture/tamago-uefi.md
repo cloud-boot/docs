@@ -256,11 +256,13 @@ validation.
 ## OpenBSD autoboot (v0.3.0) {#openbsd-autoboot-v0-3-0}
 
 Release [`cloud-boot/tamago-uefi` v0.3.0](https://github.com/cloud-boot/tamago-uefi/releases/tag/v0.3.0)
-adds an OpenBSD/amd64 autoboot path: the loader publishes a disk whose
-root is a UFS2 filesystem holding OpenBSD's own `BOOTX64.EFI` (`efiboot`)
-and a `/bsd` kernel, then chain-boots `efiboot` with `LoadImage` +
-`StartImage`. `efiboot` reads `/bsd` from that disk and starts the kernel.
-The disk is built with `internal/liveopenbsdboot/mkdisk`; the
+adds an OpenBSD/amd64 autoboot path. The disk has a FAT ESP holding
+OpenBSD's own `BOOTX64.EFI` (`efiboot`), and an FFS2 root on the `a`
+slice (A6) holding `/etc/boot.conf` and the `/bsd` kernel. By design, the
+loader publishes that disk and chain-boots `efiboot` with `LoadImage` +
+`StartImage`; `efiboot` then reads `/bsd` from the FFS2 root and starts
+the kernel. That chain is the design, not a step measured in CI (see
+"Not proven" below). The disk is built with `internal/liveopenbsdboot/mkdisk`; the
 [README at that tag](https://github.com/cloud-boot/tamago-uefi/blob/v0.3.0/README.md)
 is the source of truth.
 
