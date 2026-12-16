@@ -253,6 +253,45 @@ validation.
   PE>4MiB) + M7.1 (streaming blob fetch for kernel-sized OCI
   layers).
 
+## OpenBSD autoboot (v0.3.0) {#openbsd-autoboot-v0-3-0}
+
+Release [`cloud-boot/tamago-uefi` v0.3.0](https://github.com/cloud-boot/tamago-uefi/releases/tag/v0.3.0)
+adds an OpenBSD/amd64 autoboot path: the loader publishes a disk whose
+root is a UFS2 filesystem holding OpenBSD's own `BOOTX64.EFI` (`efiboot`)
+and a `/bsd` kernel, then chain-boots `efiboot` with `LoadImage` +
+`StartImage`. `efiboot` reads `/bsd` from that disk and starts the kernel.
+The disk is built with `internal/liveopenbsdboot/mkdisk`; the
+[README at that tag](https://github.com/cloud-boot/tamago-uefi/blob/v0.3.0/README.md)
+is the source of truth.
+
+**Proven, in CI.** The `openbsd-autoboot` job boots the release
+`bsd.rd` (OpenBSD 8.0, `RAMDISK_CD`) under QEMU + OVMF, with the release
+digests pinned in the test, and asserts this console sequence:
+
+1. `>> OpenBSD/amd64 BOOTX64`
+2. `booting hd0a:/bsd`
+3. `OpenBSD 8.0 (RAMDISK_CD)`
+4. `root on rd0a`
+5. `Welcome to the OpenBSD/amd64 8.0 installation program`
+
+So `bsd.rd` boots to the installer. The test fails, rather than skips,
+when `OPENBSD_AUTOBOOT_REQUIRED=1`.
+
+**Not proven.**
+
+- **The in-UEFI fetch chain.** DHCP, the OCI pull, the cosign check and
+  `StartImage` running inside the TamaGo unikernel were not exercised
+  end-to-end for this path: no available TamaGo toolchain satisfies
+  `go.mod` with a PIE build on tamago/amd64. The CI job builds the disk
+  and hands it to OVMF directly.
+- **GENERIC `bsd` to multi-user.** Only the RAMDISK_CD kernel in `bsd.rd`
+  was booted. The installed GENERIC kernel was not booted to multi-user.
+
+Known gaps in the disk builder: `go-filesystems/ufs` `Mkfs` leaves the
+legacy geometry fields at zero (patched in `mkdisk`) and writes no
+alternate superblocks, so `fsck_ffs` reports a superblock mismatch on the
+image whatever the patch does.
+
 ## Open risks {#open-risks}
 
 | ID | Severity | Status | One-liner |
