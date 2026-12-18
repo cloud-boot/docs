@@ -5,8 +5,9 @@ weight: 130
 
 # guest-init {#guest-init}
 
-{{< callout type="warning" >}}
-These pages describe guest-init **v0.1.0**. They go live with that release;
+{{< callout type="info" >}}
+These pages describe guest-init
+[**v0.1.0**](https://github.com/cloud-boot/guest-init/releases/tag/v0.1.0);
 the code is in the
 [`cloud-boot/guest-init`](https://github.com/cloud-boot/guest-init) repository.
 {{< /callout >}}
@@ -130,4 +131,4 @@ Not in v0.1.0: growfs, network configuration beyond DHCP, EC2 and NoCloud
 datasources, `vendor_data`, a Linux implementation (the Linux files compile but
 are stubs), and user creation. Several are tracked as open issues in
 [`cloud-boot/guest-init`](https://github.com/cloud-boot/guest-init/issues)
-(#2 to #8 and #10).
+(#2, #3, #4, #6, #7 and #8).

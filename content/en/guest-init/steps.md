@@ -65,7 +65,10 @@ root and could still open `/dev/console` itself, so the block vouches for the
 keys guest-init generated only as far as the user data is trusted.
 
 A program's output goes to an append-only file,
-`/var/log/guest-init/<program>.log` (mode 0600), not to a pipe. What it wrote
+`/var/log/guest-init/<program>.log`, not to a pipe. A new log file is created
+with mode 0600; v0.1.0 keeps the mode of a file that already exists and
+follows a symbolic link at that path
+([#9](https://github.com/cloud-boot/guest-init/issues/9)). What it wrote
 during the run is printed, prefixed, when it exits. guest-init therefore never
 waits for a daemon the program started in the background, and that daemon is
 never killed by a broken pipe.
