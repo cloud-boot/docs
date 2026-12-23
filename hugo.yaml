@@ -80,8 +80,6 @@ params:
     enable: true
     displayCopyright: false
     displayPoweredBy: false
-  page:
-    width: normal
   editURL:
     enable: true
     base: "https://github.com/cloud-boot/docs/edit/main/content"
