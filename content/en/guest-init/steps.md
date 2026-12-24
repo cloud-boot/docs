@@ -10,8 +10,8 @@ instance id.
 
 | Step | Source | What it does |
 | --- | --- | --- |
-| hostname | metadata, or `hostname` of a `#guest-init` document | OpenBSD: writes `/etc/myname` and sets the live hostname. |
-| host keys | always | Regenerates the SSH host keys, restarts `sshd`, prints the public keys to the console. |
+| hostname | metadata, or `hostname` of a `#guest-init` document | Writes `/etc/myname` (OpenBSD) or `/etc/hostname` (Linux) and sets the live hostname. Not implemented on Windows. |
+| host keys | always | Regenerates the SSH host keys, prints the public keys to the console, restarts `sshd` (OpenBSD only). |
 | `authorized_keys` | `public_keys` of `meta_data.json` | Installs them for the login user. |
 | users | `user` blocks | Installs `ssh_authorized_keys` for the user each block names. The user must exist. |
 | files | `file` blocks | Writes each file, atomically, with its permissions. |

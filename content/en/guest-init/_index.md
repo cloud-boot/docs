@@ -12,9 +12,24 @@ the code is in the
 [`cloud-boot/guest-init`](https://github.com/cloud-boot/guest-init) repository.
 {{< /callout >}}
 
-guest-init is a first-boot agent for cloud guests: cloud-init in pure Go. It is
-one static binary (`CGO_ENABLED=0`), with no Python and no shell interpolation.
-OpenBSD on OpenStack comes first; Linux and FreeBSD follow.
+guest-init is an OS-agnostic first-boot agent for cloud guests, written in pure
+Go to replace cloud-init on OpenBSD, Windows, Alpine Linux and Ubuntu alike. It
+is one static binary (`CGO_ENABLED=0`), with no Python and no shell
+interpolation.
+
+## Support status {#support}
+
+The four systems are the goal; support is not equal yet. On OpenStack, today:
+
+| System | Status | What the code does |
+| --- | --- | --- |
+| OpenBSD | supported | All the [steps]({{< relref "steps.md" >}}), an `rc.d` script, tests on a real OpenBSD 7.9 VM in CI. |
+| Ubuntu | partial | Hostname, host keys, `authorized_keys` and user data. No `sshd` restart (the step fails at every boot), no systemd unit, default login user `root`. Unit tests run on Ubuntu in CI; there is no boot test. |
+| Alpine Linux | partial | The same Linux code as Ubuntu. No `sshd` restart, no OpenRC script, no CI lane on Alpine, not tested. |
+| Windows | targeted | Builds and its unit tests run in CI. Hostname, `authorized_keys` and `sshd` restart are not implemented. |
+
+Network configuration beyond the system's own DHCP, user creation and package
+installation are not implemented on any system.
 
 ```text
 guest-init run [flags]     read the datasource, apply it once per instance
@@ -128,7 +143,7 @@ and no command is executed.
 ## Not yet {#not-yet}
 
 Not in v0.1.1: growfs, network configuration beyond DHCP, EC2 and NoCloud
-datasources, `vendor_data`, a Linux implementation (the Linux files compile but
-are stubs), and user creation. Several are tracked as open issues in
+datasources, `vendor_data`, the missing Linux pieces (`sshd` restart, service
+files), the Windows implementation, and user creation. Several are tracked as open issues in
 [`cloud-boot/guest-init`](https://github.com/cloud-boot/guest-init/issues)
 (#2, #3, #4, #6, #7 and #8).
