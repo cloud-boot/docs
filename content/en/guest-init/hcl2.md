@@ -49,13 +49,64 @@ run = [
 | --- | --- |
 | `hostname` | A string. |
 | `locals { NAME = expr }` | Named values, usable as `local.NAME`. |
-| `user "NAME" { ssh_authorized_keys = [..] }` | Keys for the user the block names. |
+| `user "NAME" { ssh_authorized_keys = [..] }` | Keys for the user the block names, who must already exist. |
+| `user "NAME" { create = true, groups, shell, doas, .. }` | [Creates the account](#creating-a-user) (OpenBSD only). |
 | `file "ABSOLUTE-PATH" { content, permissions }` | A file to write. |
 | `run` | A list of argv lists. Entries are never passed to a shell. |
 
 Paths must be absolute, without `..` or NUL. The size cap on `content` applies
 after evaluation. Other caps: input 65535 bytes, 64 files of at most 1 MiB
 each, 256 commands of at most 1024 arguments, 32 users, 64 keys per user.
+
+## Creating a user {#creating-a-user}
+
+Since v0.2.0, on OpenBSD only. Elsewhere the step fails with
+`not supported on this OS`.
+
+```hcl
+#guest-init
+user "alice" {
+  create              = true
+  groups              = ["wheel"]     # must exist
+  shell               = "/bin/ksh"    # must be listed in /etc/shells
+  doas                = "nopass"      # or "none", the default
+  ssh_authorized_keys = ["ssh-ed25519 AAAA... me@laptop"]
+}
+```
+
+`groups`, `shell` and `doas` are refused without `create = true`, so a
+misspelled name fails instead of creating an account. There is no password
+attribute: the account has no usable password and is reached by key. Names are
+at most 31 characters, secondary groups at most 14.
+
+{{< callout type="warning" >}}
+`create = true` also acts on an account that already exists, **system accounts
+included**: the groups are added, `doas = "nopass"` gives it root without a
+password, and the keys are installed when its home is its own. Only uid 0 is
+refused. Check the name.
+{{< /callout >}}
+
+- **Existing account**: it keeps its uid, home, shell and password. Only the
+  missing secondary groups are added; no group is ever removed.
+- **Leftover group**: a group with the new user's name, but no such user, is
+  refused. A `useradd` that failed half way may leave one: remove it before the
+  next boot.
+- **`doas = "nopass"`** puts `permit nopass "alice"` in one block of
+  [`/etc/doas.conf`](https://man.openbsd.org/doas.conf.5), between
+  `# BEGIN guest-init: managed block, rewritten at first boot` and
+  `# END guest-init`, at the end of the file. Every
+  other line is kept. The last matching rule wins, so this block overrides an
+  earlier `deny` for the same user. The new file is checked with `doas -C`
+  before it replaces the old one. A file that its group or others can write,
+  that someone else owns, or whose markers were edited by hand is not
+  rewritten.
+- **Removing a `user` block** takes effect at the next instance id only. The
+  account and its keys stay. Its `doas` rule goes only if the new document still
+  creates at least one user; otherwise the managed block is not rewritten.
+- **Failure**: the step is retried at each boot until it succeeds. The `file`
+  blocks and `run` commands run once, at the first boot, even if a user could
+  not be created.
+- **Dry run**: under `--root DIR` no command runs, so no account is created.
 
 ## Variables and locals {#variables}
 

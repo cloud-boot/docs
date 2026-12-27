@@ -13,7 +13,7 @@ instance id.
 | hostname | metadata, or `hostname` of a `#guest-init` document | Writes `/etc/myname` (OpenBSD) or `/etc/hostname` (Linux) and sets the live hostname. Not implemented on Windows. |
 | host keys | always | Regenerates the SSH host keys, prints the public keys to the console, restarts `sshd` (OpenBSD only). |
 | `authorized_keys` | `public_keys` of `meta_data.json` | Installs them for the login user. |
-| users | `user` blocks | Installs `ssh_authorized_keys` for the user each block names. The user must exist. |
+| users | `user` blocks | Creates the accounts whose block says [`create = true`]({{< relref "hcl2.md#creating-a-user" >}}) (OpenBSD only), before any key, file or command. Then installs `ssh_authorized_keys` for the user each block names; without `create = true` that user must already exist. |
 | files | `file` blocks | Writes each file, atomically, with its permissions. |
 | `run` | `run` list | Runs each command as an argv list. It is never passed to a shell. |
 | script | user data starting with `#!` | Written to the state directory and executed, with `--exec-timeout`. |
@@ -26,7 +26,7 @@ and not an error at every boot.
 
 Each step has a marker under `<state-dir>/<instance-id>/`.
 
-- **Idempotent steps** (hostname, host keys, `authorized_keys`, and the
+- **Idempotent steps** (hostname, users, host keys, `authorized_keys`, and the
   announcement of the host keys with the `sshd` restart): the marker is written
   after the step succeeded, and a failed step is retried at the next boot. The
   host keys are generated once: a failed announcement or `sshd` restart is
@@ -64,14 +64,24 @@ on every line, so a script cannot print a line that starts with
 root and could still open `/dev/console` itself, so the block vouches for the
 keys guest-init generated only as far as the user data is trusted.
 
+## Program logs {#logs}
+
 A program's output goes to an append-only file,
-`/var/log/guest-init/<program>.log`, not to a pipe. A new log file is created
-with mode 0600; v0.1.1 keeps the mode of a file that already exists and
-follows a symbolic link at that path
-([#9](https://github.com/cloud-boot/guest-init/issues/9)). If the log file
-cannot be opened, the program is not run. If the directory cannot be created,
-the error gives the cause, such as `mkdir …: permission denied` (since
-v0.1.1). What the program wrote
-during the run is printed, prefixed, when it exits. guest-init therefore never
-waits for a daemon the program started in the background, and that daemon is
-never killed by a broken pipe.
+`/var/log/guest-init/<program>.log`, not to a pipe. If the log file cannot be
+opened, the program is not run. What the program wrote during the run is
+printed, prefixed, when it exits, up to 1 MiB; the log file holds all of it.
+guest-init therefore never waits for a daemon
+the program started in the background, and that daemon is never killed by a
+broken pipe.
+
+- **The directory** is opened once and checked. A symbolic link or a
+  non-directory is refused. On Unix, so is a directory that the effective user
+  does not own, or that its group or others can write. One that guest-init
+  creates has mode 0700.
+- **The file** is forced to mode 0600 and to the effective user's ownership. A
+  symbolic link or anything that is not a regular file is refused and, on Unix,
+  so is a file with more than one link.
+- **Rotation**: a log larger than 4 MiB at the start of a run is renamed to
+  `<program>.log.0`, replacing the previous one. The size is checked only then.
+  A background process left by an earlier run goes on writing to the rotated
+  file, and that output is not bounded.
