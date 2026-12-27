@@ -93,7 +93,8 @@ refused. Check the name.
   next boot.
 - **`doas = "nopass"`** puts `permit nopass "alice"` in one block of
   [`/etc/doas.conf`](https://man.openbsd.org/doas.conf.5), between
-  `# BEGIN guest-init` and `# END guest-init`, at the end of the file. Every
+  `# BEGIN guest-init: managed block, rewritten at first boot` and
+  `# END guest-init`, at the end of the file. Every
   other line is kept. The last matching rule wins, so this block overrides an
   earlier `deny` for the same user. The new file is checked with `doas -C`
   before it replaces the old one. A file that its group or others can write,

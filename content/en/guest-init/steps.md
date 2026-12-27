@@ -69,7 +69,8 @@ keys guest-init generated only as far as the user data is trusted.
 A program's output goes to an append-only file,
 `/var/log/guest-init/<program>.log`, not to a pipe. If the log file cannot be
 opened, the program is not run. What the program wrote during the run is
-printed, prefixed, when it exits. guest-init therefore never waits for a daemon
+printed, prefixed, when it exits, up to 1 MiB; the log file holds all of it.
+guest-init therefore never waits for a daemon
 the program started in the background, and that daemon is never killed by a
 broken pipe.
 

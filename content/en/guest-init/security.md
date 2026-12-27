@@ -56,9 +56,10 @@ The fix refuses layouts that used to be accepted. Check your images for:
 
 ## Evaluation budget {#budget}
 
-Evaluating a `#guest-init` document is bounded, because it happens first, at
-every boot, before the once-only steps. Each parse has one evaluation budget of
-16 MiB. Every value that evaluation produces (a template part, a local, a
+Evaluating a `#guest-init` document is bounded, because it happens before any
+step runs. It happens at the first boot, and again at a later boot only while
+the hostname, users, `authorized_keys` or `config` step is not done and no
+earlier evaluation failed. Each parse has one evaluation budget of 16 MiB. Every value that evaluation produces (a template part, a local, a
 collection element, a function result, one iteration of a `for`) is charged its
 size plus 256 bytes, and past the total the document is refused. One value is
 capped at 2 MiB.
@@ -103,7 +104,8 @@ the hostname, host keys and authorized keys from the metadata are still
 applied, and a later boot does not evaluate the document again.
 
 - A `run` command that fails writes `config.failed` only: the document stays
-  evaluable, so a hostname or key step retried at the next boot still sees it.
+  evaluable, so a hostname, users or key step retried at the next boot still
+  sees it.
 - A document the evaluator refuses (invalid, over a limit) is final at once.
 - A failure that may be transient (the child cannot start, times out, is
   killed or writes garbage) is retried once in the same boot before it is
