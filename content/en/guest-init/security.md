@@ -14,20 +14,45 @@ weight: 30
 - Under `--root /` the root is the whole system, so "inside the root" is no
   protection against a symlink that points elsewhere in it. What is guaranteed
   there:
-  - `authorized_keys`: no component from the user's home directory down may be
-    a symlink, or the user is refused. A missing home directory is created
-    owned by the user, mode 0755. The home is then opened as its own `os.Root`,
-    so a process of that user swapping `~/.ssh` for a link cannot redirect the
-    mkdir, read, write and chown.
-  - `file` blocks: the final component may not be a symlink. Intermediate
-    symlinks are followed as long as they stay inside `--root`. That is not a
-    privilege boundary: user data can already run any command as root, so
-    `file` has the same authority as `run`.
+  - `authorized_keys`: no component from the user's home directory down
+    (`~`, `~/.ssh`, `~/.ssh/authorized_keys`) may be a symlink. Run as root,
+    the home and `.ssh` must belong to the account (an empty `.ssh` of root is
+    taken over), and `authorized_keys` must be a regular file of the account
+    with a single link; otherwise the user is refused. A missing home is
+    created, owned by the user with mode 0755, only when every directory above
+    it belongs to root and is not writable by others. Owner and mode are set on
+    the open descriptor before the file takes its name, never by path.
+  - `file` blocks: the final component may not be a symlink. The path is walked
+    one component at a time. A parent symlink is followed, if it stays inside
+    `--root`, only while every directory passed so far, including those that
+    previous links led through, is one that root alone can write. From the
+    first directory someone else can write, a parent that is a symlink is
+    refused. More than 32 links are refused.
 - Metadata values are never interpolated into a shell command, and hostnames
   and user names are validated.
-- The parsers are fuzzed (`FuzzParse`, `FuzzParseMeta`, `FuzzOpenImage`), with
-  the corpus committed. CI runs `govulncheck`, `go test -race` and a
-  cross-build matrix.
+- An account that guest-init creates has no usable password.
+  `doas = "nopass"` gives it root: whoever writes the user data already runs
+  commands as root.
+- The parsers are fuzzed (`FuzzParse`, `FuzzParseMeta`, `FuzzOpenImage`,
+  `FuzzStripDoasBlock`), with the corpus committed. CI runs `govulncheck`,
+  `go test -race` and a cross-build matrix.
+
+## Refused since v0.2.0 {#refused-since-v0-2-0}
+
+v0.1.0 to v0.1.4 could be led through a directory that an unprivileged account
+controls, to take over or disclose files that are not its own
+([GHSA-47fg-xhp5-f8jm](https://github.com/cloud-boot/guest-init/security/advisories/GHSA-47fg-xhp5-f8jm)).
+The fix refuses layouts that used to be accepted. Check your images for:
+
+- a home directory that belongs to root or to another account, such as the
+  root-owned home of an `sshd` `ChrootDirectory` setup: the account gets no
+  keys;
+- a `~/.ssh` that belongs to root and is not empty;
+- an `authorized_keys` that does not belong to the account, or that has more
+  than one link;
+- a missing home below a directory that root is not alone to write;
+- a `file` path with a parent symlink in, or behind, a directory that someone
+  other than root can write.
 
 ## Evaluation budget {#budget}
 
@@ -66,7 +91,9 @@ and the evaluated result as JSON on stdout. The child runs under:
 The parent reads at most 48 MiB from it and validates the result again as it
 validated the document. A child that crashes, hangs, is killed or writes
 garbage is an ordinary refusal. CI runs the tests on a real OpenBSD 7.9 VM,
-where `RLIMIT_DATA` counts anonymous mappings.
+where `RLIMIT_DATA` counts anonymous mappings. On Windows, and on FreeBSD where
+the agent only builds for development, the child runs without the two rlimits:
+the soft memory limit and the wall timeout are its only bounds.
 
 ## Bounds on boot time {#boot-time}
 

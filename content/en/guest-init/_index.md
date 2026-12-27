@@ -7,9 +7,16 @@ weight: 130
 
 {{< callout type="info" >}}
 These pages describe guest-init
-[**v0.1.1**](https://github.com/cloud-boot/guest-init/releases/tag/v0.1.1);
+[**v0.2.0**](https://github.com/cloud-boot/guest-init/releases/tag/v0.2.0);
 the code is in the
 [`cloud-boot/guest-init`](https://github.com/cloud-boot/guest-init) repository.
+{{< /callout >}}
+
+{{< callout type="warning" >}}
+Every release before v0.2.0 has a security flaw
+([GHSA-47fg-xhp5-f8jm](https://github.com/cloud-boot/guest-init/security/advisories/GHSA-47fg-xhp5-f8jm)):
+update. v0.2.0 also refuses some layouts that earlier releases accepted; see
+[what is refused since v0.2.0]({{< relref "security.md#refused-since-v0-2-0" >}}).
 {{< /callout >}}
 
 guest-init is an OS-agnostic first-boot agent for cloud guests, written in pure
@@ -23,13 +30,14 @@ The four systems are the goal; support is not equal yet. On OpenStack, today:
 
 | System | Status | What the code does |
 | --- | --- | --- |
-| OpenBSD | supported | All the [steps]({{< relref "steps.md" >}}), an `rc.d` script, tests on a real OpenBSD 7.9 VM in CI. |
+| OpenBSD | supported | All the [steps]({{< relref "steps.md" >}}), including [account creation]({{< relref "hcl2.md#creating-a-user" >}}), an `rc.d` script, tests on a real OpenBSD 7.9 VM in CI. |
 | Ubuntu | partial | Hostname, host keys, `authorized_keys` and user data. No `sshd` restart (the step fails at every boot), no systemd unit, default login user `root`. Unit tests run on Ubuntu in CI; there is no boot test. |
 | Alpine Linux | partial | The same Linux code as Ubuntu. No `sshd` restart, no OpenRC script, no CI lane on Alpine, not tested. |
 | Windows | targeted | Builds and its unit tests run in CI. Hostname, `authorized_keys` and `sshd` restart are not implemented. |
 
-Network configuration beyond the system's own DHCP, user creation and package
-installation are not implemented on any system.
+Network configuration beyond the system's own DHCP and package installation are
+not implemented on any system. User creation is implemented on OpenBSD only;
+elsewhere a document that asks for it gets `not supported on this OS`.
 
 ```text
 guest-init run [flags]     read the datasource, apply it once per instance
@@ -91,8 +99,9 @@ service. `configdrive` and `metadata` force one.
 
 The login user is explicit: `openbsd` on OpenBSD, `root` elsewhere. Override it
 with `--user NAME`. The `public_keys` of `meta_data.json` go to that user's
-`~/.ssh/authorized_keys`. The user must already exist: guest-init does not
-create users yet.
+`~/.ssh/authorized_keys`. The user must already exist, unless a `user` block of
+the document [creates it]({{< relref "hcl2.md#creating-a-user" >}}) with
+`create = true` (OpenBSD only).
 
 The `openbsd` default is a convention chosen in the README, to be confirmed
 against the account that `tools/obimage` creates. Pass `--user` if your image
@@ -142,8 +151,9 @@ and no command is executed.
 
 ## Not yet {#not-yet}
 
-Not in v0.1.1: growfs, network configuration beyond DHCP, EC2 and NoCloud
+Not in v0.2.0: growfs, network configuration beyond DHCP, EC2 and NoCloud
 datasources, `vendor_data`, the missing Linux pieces (`sshd` restart, service
-files), the Windows implementation, and user creation. Several are tracked as open issues in
+files), the Windows implementation, and user creation on Linux and Windows.
+Several are tracked as open issues in
 [`cloud-boot/guest-init`](https://github.com/cloud-boot/guest-init/issues)
 (#2, #3, #4, #6, #7 and #8).
