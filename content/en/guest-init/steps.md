@@ -10,6 +10,7 @@ instance id.
 
 | Step | Source | What it does |
 | --- | --- | --- |
+| network | `network_data.json` | On OpenBSD 7.9 and 8.0 only, first: applies [static networking]({{< relref "network.md" >}}). `--network off` disables it. |
 | hostname | metadata, or `hostname` of a `#guest-init` document | Writes `/etc/myname` (OpenBSD) or `/etc/hostname` (Linux) and sets the live hostname. Not implemented on Windows. |
 | host keys | always | Regenerates the SSH host keys, prints the public keys to the console, restarts `sshd` (OpenBSD only). |
 | `authorized_keys` | `public_keys` of `meta_data.json` | Installs them for the login user. |
@@ -26,7 +27,7 @@ and not an error at every boot.
 
 Each step has a marker under `<state-dir>/<instance-id>/`.
 
-- **Idempotent steps** (hostname, users, host keys, `authorized_keys`, and the
+- **Idempotent steps** (network, hostname, users, host keys, `authorized_keys`, and the
   announcement of the host keys with the `sshd` restart): the marker is written
   after the step succeeded, and a failed step is retried at the next boot. The
   host keys are generated once: a failed announcement or `sshd` restart is

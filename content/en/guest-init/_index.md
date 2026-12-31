@@ -7,7 +7,7 @@ weight: 130
 
 {{< callout type="info" >}}
 These pages describe guest-init
-[**v0.2.0**](https://github.com/cloud-boot/guest-init/releases/tag/v0.2.0);
+[**v0.3.0**](https://github.com/cloud-boot/guest-init/releases/tag/v0.3.0);
 the code is in the
 [`cloud-boot/guest-init`](https://github.com/cloud-boot/guest-init) repository.
 {{< /callout >}}
@@ -35,9 +35,10 @@ The four systems are the goal; support is not equal yet. On OpenStack, today:
 | Alpine Linux | partial | The same Linux code as Ubuntu. No `sshd` restart, no OpenRC script, no CI lane on Alpine, not tested. |
 | Windows | targeted | Builds and its unit tests run in CI. Hostname, `authorized_keys` and `sshd` restart are not implemented. |
 
-Network configuration beyond the system's own DHCP and package installation are
-not implemented on any system. User creation is implemented on OpenBSD only;
-elsewhere a document that asks for it gets `not supported on this OS`.
+[Static networking]({{< relref "network.md" >}}) from `network_data.json` and
+user creation are implemented on OpenBSD only; elsewhere a document that asks
+for a user gets `not supported on this OS`. Package installation is not
+implemented on any system.
 
 ```text
 guest-init run [flags]     read the datasource, apply it once per instance
@@ -52,6 +53,13 @@ guest-init version
 
     Hostname, host keys, `authorized_keys`, users, files, `run` and
     `#!` scripts, and which of them are replayed after a failure.
+
+-   [__Static networking__]({{< relref "network.md" >}})
+
+    ---
+
+    OpenBSD only: what is applied from `network_data.json`, what happens on
+    failure or on an unsupported release, and the limits.
 
 -   :material-file-code:{ .lg .middle } [__The #guest-init document__]({{< relref "hcl2.md" >}})
 
@@ -89,9 +97,11 @@ service. `configdrive` and `metadata` force one.
   Ridge and Joliet) and fat32, so no mount is needed.
   `--config-drive-dev PATH` (repeatable) names the devices to probe;
   `--config-drive-dir DIR` reads an already mounted drive. The layout is
-  `openstack/latest/meta_data.json` and `openstack/latest/user_data`.
-- **Metadata service**: `GET /openstack/latest/meta_data.json` and `user_data`,
-  with `--request-timeout`, `--retries`, no redirects and a size cap.
+  `openstack/latest/meta_data.json`, `openstack/latest/user_data` and
+  `openstack/latest/network_data.json`.
+- **Metadata service**: `GET /openstack/latest/meta_data.json`, `user_data` and
+  `network_data.json`, with `--request-timeout`, `--retries`, no redirects and a
+  size cap.
 - **Instance id**: the `uuid` of `meta_data.json`. It is validated (no
   separators, no `..`) because it names a marker file.
 
@@ -144,14 +154,15 @@ instance generates its own keys and runs once.
 
 `run` takes `--root` (default `/`), `--user`, `--datasource`, `--metadata-url`,
 `--config-drive-dir`, `--config-drive-dev`, `--state-dir`, `--console`,
-`--request-timeout`, `--retries` and `--exec-timeout`.
+`--request-timeout`, `--retries`, `--exec-timeout` and `--network` (`auto`, the
+default, or `off`; see [static networking]({{< relref "network.md" >}})).
 
 `--root DIR` (anything but `/`) makes a dry run: files are written under `DIR`
 and no command is executed.
 
 ## Not yet {#not-yet}
 
-Not in v0.2.0: growfs, network configuration beyond DHCP, EC2 and NoCloud
+Not in v0.3.0: growfs, static networking outside OpenBSD, bonds, EC2 and NoCloud
 datasources, `vendor_data`, the missing Linux pieces (`sshd` restart, service
 files), the Windows implementation, and user creation on Linux and Windows.
 Several are tracked as open issues in
