@@ -10,7 +10,7 @@ instance id.
 
 | Step | Source | What it does |
 | --- | --- | --- |
-| network | `network_data.json` | On OpenBSD 7.9 and 8.0 only, first: applies [static networking]({{< relref "network.md" >}}). `--network off` disables it. |
+| network | `network_data.json` | First. Applies [static networking]({{< relref "network.md" >}}) on OpenBSD 7.9 and 8.0; [other systems]({{< relref "network.md" >}}#other-systems) only check the document. `--network off` disables it. |
 | hostname | metadata, or `hostname` of a `#guest-init` document | Writes `/etc/myname` (OpenBSD) or `/etc/hostname` (Linux) and sets the live hostname. Not implemented on Windows. |
 | host keys | always | Regenerates the SSH host keys, prints the public keys to the console, restarts `sshd` (OpenBSD only). |
 | `authorized_keys` | `public_keys` of `meta_data.json` | Installs them for the login user. |

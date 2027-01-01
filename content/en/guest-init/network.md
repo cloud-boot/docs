@@ -7,13 +7,31 @@ weight: 15
 
 Since v0.3.0, guest-init applies Nova's `network_data.json` on OpenBSD 7.9 and
 8.0. It is on by default (`--network auto`); `--network off` disables it.
-No other system has this step.
+Only OpenBSD applies it. The step still runs elsewhere: see
+[other systems](#other-systems).
 
 {{< callout type="warning" >}}
-Tried in an OpenBSD arm64 VM only, not on a real cloud. On amd64 the OpenBSD
-code is compiled, not run. The interplay of static addresses with DHCP and
-SLAAC is not tested.
+Tried in an OpenBSD arm64 VM only, not on a real cloud. On amd64, CI runs the
+tests in an OpenBSD 7.9 VM against a fake kernel: the kernel path (ioctls,
+routing socket) has not run there. The interplay of static addresses with DHCP
+and SLAAC is not tested.
 {{< /callout >}}
+
+## Other systems {#other-systems}
+
+Linux, Windows and the rest read and check `network_data.json` too, and never
+change the network. A valid document makes the step succeed; one with static
+addresses, routes or VLANs also logs that static networking is not supported.
+
+A document the parser refuses (one with a bond link, for instance) differs by
+version:
+
+- **v0.3.0**: the step fails, at every boot, and `guest-init run` exits 1. The
+  other steps still run. `--network off` avoids it.
+- **with the fix of [guest-init#31](https://github.com/cloud-boot/guest-init/pull/31)**,
+  which is in no release yet: the refusal is logged and the step succeeds.
+
+A document that cannot be read or fetched fails the step in both.
 
 ## What is applied {#applied}
 

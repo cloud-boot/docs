@@ -33,9 +33,11 @@ weight: 30
 - An account that guest-init creates has no usable password.
   `doas = "nopass"` gives it root: whoever writes the user data already runs
   commands as root.
-- The parsers are fuzzed (`FuzzParse`, `FuzzParseMeta`, `FuzzOpenImage`,
-  `FuzzStripDoasBlock`), with the corpus committed. CI runs `govulncheck`,
-  `go test -race` and a cross-build matrix.
+- The parsers are fuzzed (`FuzzParse` for user data and for
+  `network_data.json`, `FuzzParseMeta`, `FuzzOpenImage`, `FuzzStripDoasBlock`),
+  with their corpora committed; so is the writing of the network files
+  (`FuzzRender`, seeded in the test). CI runs `govulncheck`, `go test -race`
+  and a cross-build matrix.
 
 ## Refused since v0.2.0 {#refused-since-v0-2-0}
 
