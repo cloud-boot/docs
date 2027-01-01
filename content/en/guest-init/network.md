@@ -11,10 +11,11 @@ Only OpenBSD applies it. The step still runs elsewhere: see
 [other systems](#other-systems).
 
 {{< callout type="warning" >}}
-Tried in an OpenBSD arm64 VM only, not on a real cloud. On amd64, CI runs the
-tests in an OpenBSD 7.9 VM against a fake kernel: the kernel path (ioctls,
-routing socket) has not run there. The interplay of static addresses with DHCP
-and SLAAC is not tested.
+Tried on an OpenStack cloud with OpenBSD 8.0 amd64, but static addresses,
+routes, MTU, VLAN and rollback only from a hand-written config-drive document.
+A real static subnet without DHCP, and IPv6 or SLAAC on a cloud, are not
+tested. CI runs the tests in an OpenBSD 7.9 VM against a fake kernel. See
+[what was tried]({{< relref "_index.md#tried-on-openstack" >}}).
 {{< /callout >}}
 
 ## Other systems {#other-systems}
