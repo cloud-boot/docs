@@ -7,10 +7,10 @@ weight: 130
 
 {{< callout type="info" >}}
 These pages describe guest-init
-[**v0.3.0**](https://github.com/cloud-boot/guest-init/releases/tag/v0.3.0);
+[**v0.3.1**](https://github.com/cloud-boot/guest-init/releases/tag/v0.3.1);
 the code is in the
 [`cloud-boot/guest-init`](https://github.com/cloud-boot/guest-init) repository.
-v0.3.1 changes one thing outside OpenBSD: see
+Since v0.3.0, it changes one thing outside OpenBSD: see
 [other systems]({{< relref "network.md" >}}#other-systems).
 {{< /callout >}}
 
@@ -164,7 +164,7 @@ and no command is executed.
 
 ## Not yet {#not-yet}
 
-Not in v0.3.0: growfs, static networking outside OpenBSD, bonds, EC2 and NoCloud
+Not in v0.3.1: growfs, static networking outside OpenBSD, bonds, EC2 and NoCloud
 datasources, `vendor_data`, the missing Linux pieces (`sshd` restart, service
 files), the Windows implementation, and user creation on Linux and Windows.
 Several are tracked as open issues in
