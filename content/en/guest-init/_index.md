@@ -10,6 +10,8 @@ These pages describe guest-init
 [**v0.3.0**](https://github.com/cloud-boot/guest-init/releases/tag/v0.3.0);
 the code is in the
 [`cloud-boot/guest-init`](https://github.com/cloud-boot/guest-init) repository.
+v0.3.1 changes one thing outside OpenBSD: see
+[other systems]({{< relref "network.md" >}}#other-systems).
 {{< /callout >}}
 
 {{< callout type="warning" >}}

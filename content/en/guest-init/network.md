@@ -21,15 +21,17 @@ and SLAAC is not tested.
 
 Linux, Windows and the rest read and check `network_data.json` too, and never
 change the network. A valid document makes the step succeed; one with static
-addresses, routes or VLANs also logs that static networking is not supported.
+addresses also logs that static networking is not supported. VLANs are not
+created either, and for a VLAN on DHCP or SLAAC nothing says so.
 
 A document that cannot be read or fetched, or that the parser refuses (one with
 a bond link, for instance), differs by version:
 
 - **v0.3.0**: the step fails, at every boot, and `guest-init run` exits 1. The
   other steps still run. `--network off` avoids it.
-- **with the fix of [guest-init#31](https://github.com/cloud-boot/guest-init/pull/31)**,
-  which is in no release yet: the error is logged and the step succeeds.
+- **v0.3.1**, which carries the fix of
+  [guest-init#31](https://github.com/cloud-boot/guest-init/pull/31): the error is
+  logged and the step succeeds.
 
 ## What is applied {#applied}
 
